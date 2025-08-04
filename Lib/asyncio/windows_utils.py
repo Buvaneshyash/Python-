@@ -12,6 +12,7 @@ import os
 import subprocess
 import tempfile
 import warnings
+import uuid
 
 
 __all__ = 'pipe', 'Popen', 'PIPE', 'PipeHandle'
@@ -31,9 +32,8 @@ _mmap_counter = itertools.count()
 
 def pipe(*, duplex=False, overlapped=(True, True), bufsize=BUFSIZE):
     """Like os.pipe() but with overlapped support and using handles not fds."""
-    address = tempfile.mktemp(
-        prefix=r'\\.\pipe\python-pipe-{:d}-{:d}-'.format(
-            os.getpid(), next(_mmap_counter)))
+    pipename = f'python-pipe-{os.getpid()}-{uuid.uuid4().hex}'
+    address = fr'\\.\pipe\{pipename}'
 
     if duplex:
         openmode = _winapi.PIPE_ACCESS_DUPLEX
